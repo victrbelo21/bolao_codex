@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranking - Bolão Copa 2026</title>
+    <script src="./appid.umd.min.js"></script>
+    <style>
+        /* --- Carbon Design System Tokens --- */
+        :root {
+            --cds-background: #ffffff;
+            --cds-text-primary: #161616;
+            --cds-text-secondary: #525252;
+            --cds-text-placeholder: #a8a8a8;
+            --cds-interactive-01: #0f62fe;
+            --cds-interactive-01-hover: #4589ff;
+            --cds-ui-background: #f4f4f4;
+            --cds-border-subtle: #e0e0e0;
+            --cds-header-bg: #161616;
+            --cds-card-bg: #f4f4f4;
+            --cds-layer-01: #ffffff;
+            --cds-layer-02: #f4f4f4;
+            --cds-field-01: #f4f4f4;
+            --cds-hover-ui: #e5e5e5;
+            --cds-danger: #da1e28;
+            --cds-highlight-row: #f4f8ff; 
+        }
+        [data-theme="dark"] {
+            --cds-background: #161616;
+            --cds-text-primary: #f4f4f4;
+            --cds-text-secondary: #c6c6c6;
+            --cds-text-placeholder: #6f6f6f;
+            --cds-interactive-01: #0f62fe;
+            --cds-interactive-01-hover: #4589ff;
+            --cds-ui-background: #262626;
+            --cds-border-subtle: #393939;
+            --cds-header-bg: #000000;
+            --cds-card-bg: #262626;
+            --cds-layer-01: #262626;
+            --cds-layer-02: #393939;
+            --cds-field-01: #393939;
+            --cds-hover-ui: #353535;
+            --cds-danger: #fa4d56;
+            --cds-highlight-row: #111b2b; 
+        }
+
+        @font-face { font-family: 'IBM Plex Sans'; src: url('./fonts/IBMPlexSans-Light.otf'); font-weight: 300; }
+        @font-face { font-family: 'IBM Plex Sans'; src: url('./fonts/IBMPlexSans-Regular.otf'); font-weight: 400; }
+        @font-face { font-family: 'IBM Plex Sans'; src: url('./fonts/IBMPlexSans-SemiBold.otf'); font-weight: 600; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.2s, color 0.1s; }
+
+        body { font-family: 'IBM Plex Sans', -apple-system, sans-serif; background-color: var(--cds-background); color: var(--cds-text-primary); line-height: 1.5; -webkit-font-smoothing: antialiased; padding-bottom: 80px; }
+
+        /* --- Header & Nav --- */
+        .header { position: fixed; top: 0; left: 0; width: 100%; height: 56px; z-index: 9999; background-color: var(--cds-header-bg); color: #ffffff; display: flex; align-items: center; border-bottom: 4px solid var(--cds-interactive-01); }
+        .header h1 { font-weight: 600; font-size: 1rem; margin-left: 1rem; color: #fff; white-space: nowrap; overflow: hidden; }
+        
+        .header-action-btn { background: transparent; border: none; border-right: 1px solid #393939; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 52px; width: 56px; transition: background 110ms; flex-shrink: 0; }
+        .header-action-btn:hover { background-color: #393939; }
+        .theme-icon-img { width: 20px; height: 20px; filter: invert(1); }
+        
+        .header-user-area { margin-left: auto; display: flex; align-items: center; gap: 1rem; padding-right: 1.5rem; overflow: hidden; }
+        #user-photo { width: 32px; height: 32px; border-radius: 50%; display: none; border: 1px solid rgba(255,255,255,0.2); object-fit: cover; flex-shrink: 0; }
+        #user-name-display { font-size: 0.875rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .btn-header-outline, .btn-primary, .new-post-card, .chat-input, 
+        .chat-post-card, .post-bubble, .reply-content, .reply-input, 
+        .btn-reply-send, .post-dropdown, .post-dropdown-item, .post-options-btn, .action-btn {
+            border-radius: 0 !important;
+        }
+
+        .btn-header-outline { background-color: transparent; color: #ffffff; border: 1px solid #393939; padding: 0 1rem; font-size: 0.75rem; cursor: pointer; transition: all 110ms ease; font-weight: 600; white-space: nowrap; height: 32px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .btn-header-outline:hover { background-color: #353535; border-color: #8d8d8d; }
+
+        .btn-primary { background-color: var(--cds-interactive-01); color: #ffffff; border: none; padding: 0 2rem; font-size: 0.875rem; cursor: pointer; transition: background 110ms; font-weight: 600; white-space: nowrap; height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-primary:hover:not(:disabled) { background-color: var(--cds-interactive-01-hover); color: #ffffff; }
+        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .side-nav { position: fixed; top: 56px; left: 0; width: 256px; height: calc(100vh - 56px); background-color: var(--cds-ui-background); border-right: 1px solid var(--cds-border-subtle); z-index: 9000; transition: transform 200ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+        .side-nav-list { list-style: none; padding-top: 1rem; }
+        .side-nav-item a { display: block; padding: 0.75rem 1rem 0.75rem 2rem; text-decoration: none; color: var(--cds-text-secondary); font-size: 0.875rem; border-left: 4px solid transparent; }
+        .side-nav-item a:hover { background-color: var(--cds-hover-ui); color: var(--cds-text-primary); }
+        .side-nav-item.active a { background-color: var(--cds-border-subtle); color: var(--cds-text-primary); border-left-color: var(--cds-interactive-01); font-weight: 600; }
+
+        /* --- Main Content --- */
+        .main-content { margin-top: 56px; margin-left: 256px; padding: 2rem; transition: margin-left 200ms; }
+        .container { max-width: 1056px; margin: 0 auto; }
+        .page-header { margin-bottom: 2rem; border-bottom: 1px solid var(--cds-border-subtle); padding-bottom: 1rem; }
+        .page-title { font-size: 2rem; font-weight: 300; }
+
+        /* --- Data Table & Paginação --- */
+        .table-container { 
+            width: 100%; 
+            overflow-x: auto; 
+            overflow-y: auto;
+            max-height: 550px; 
+            background-color: var(--cds-layer-01); 
+            border: 1px solid var(--cds-border-subtle); 
+            border-bottom: none;
+        }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        
+        thead th { 
+            position: sticky; 
+            top: 0; 
+            z-index: 10; 
+            font-size: 0.875rem; font-weight: 600; color: var(--cds-text-primary); 
+            background-color: var(--cds-border-subtle); text-transform: uppercase; 
+            padding: 1rem; border-bottom: 1px solid var(--cds-border-subtle); 
+        }
+        
+        td { padding: 1rem; border-bottom: 1px solid var(--cds-border-subtle); font-size: 0.875rem; color: var(--cds-text-secondary); }
+        
+        .pos-1 { font-weight: 600; color: #F1C21B; font-size: 1.25rem; } 
+        .pos-2 { font-weight: 600; color: #A8A8A8; font-size: 1.1rem; } 
+        .pos-3 { font-weight: 600; color: #8A3800; font-size: 1rem; } 
+        
+        .user-cell { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; color: var(--cds-text-primary); }
+        .avatar-small { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background-color: var(--cds-interactive-01); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem; flex-shrink: 0; }
+        .pontos-cell { font-weight: 600; color: var(--cds-text-primary); font-size: 1.125rem; }
+
+        .ghost-row { opacity: 0.6; }
+        .ghost-avatar {
+            width: 28px; height: 28px; border-radius: 50%; background-color: var(--cds-border-subtle);
+            display: flex; align-items: center; justify-content: center; color: var(--cds-text-placeholder); flex-shrink: 0;
+        }
+
+        .sticky-user-tfoot {
+            position: sticky; bottom: 0; z-index: 10;
+            box-shadow: 0 -4px 8px rgba(0,0,0,0.05);
+        }
+        .sticky-user-tfoot td {
+            background-color: var(--cds-highlight-row);
+            border-top: 2px solid var(--cds-interactive-01);
+            border-bottom: none;
+            color: var(--cds-text-primary);
+        }
+
+        .loader { padding: 3rem; text-align: center; color: var(--cds-text-secondary); font-size: 0.875rem; }
+
+        .pagination-container {
+            display: flex; justify-content: flex-end; align-items: center;
+            padding: 0.5rem 1rem; background-color: var(--cds-layer-01); gap: 1rem;
+            border: 1px solid var(--cds-border-subtle); border-top: none;
+            margin-bottom: 3rem;
+        }
+        .pagination-text { font-size: 0.875rem; color: var(--cds-text-secondary); }
+        .pagination-controls { display: flex; gap: 0.25rem; }
+        .pagination-btn { background: transparent; border: none; cursor: pointer; padding: 0.5rem; color: var(--cds-text-primary); display: flex; align-items: center; justify-content: center; transition: background 110ms; }
+        .pagination-btn:hover:not(:disabled) { background-color: var(--cds-hover-ui); }
+        .pagination-btn:disabled { color: var(--cds-text-placeholder); cursor: not-allowed; }
+
+        /* --- Chat / Resenha UI --- */
+        .new-post-card { background-color: var(--cds-layer-01); border: 1px solid var(--cds-border-subtle); padding: 1.5rem; border-top: 4px solid var(--cds-interactive-01); margin-bottom: 2rem; }
+        .new-post-header { font-weight: 600; font-size: 1rem; margin-bottom: 1rem; }
+        
+        .chat-input-area { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .chat-input { flex: 1; height: 48px; padding: 0 1rem; border: none; background: var(--cds-field-01); color: var(--cds-text-primary); font-family: inherit; font-size: 1rem; outline: none; border-bottom: 1px solid var(--cds-border-subtle); }
+        .chat-input:focus { border-bottom: 2px solid var(--cds-interactive-01); }
+
+        .chat-feed { display: flex; flex-direction: column; gap: 1.5rem; padding-right: 0.5rem; padding-bottom: 2rem;}
+        
+        .chat-post-card { 
+            background: var(--cds-layer-01); 
+            border: 1px solid var(--cds-border-subtle); 
+            padding: 1.5rem; 
+            display: flex; flex-direction: column; gap: 1rem; 
+        }
+
+        .post-header { display: flex; align-items: center; gap: 1rem; position: relative; }
+        .post-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid var(--cds-border-subtle); flex-shrink: 0; }
+        .post-author-info { flex: 1; display: flex; flex-direction: column; }
+        .post-name { font-size: 1rem; font-weight: 600; color: var(--cds-text-primary); display: flex; gap: 0.25rem;}
+        .post-meta { font-size: 0.875rem; color: var(--cds-text-placeholder); display: flex; align-items: center; gap: 0.5rem; margin-top: 0.125rem;}
+
+        .post-options-container { position: absolute; right: 0; top: 0; }
+        .post-options-btn { background: transparent; border: none; color: var(--cds-text-secondary); cursor: pointer; padding: 0.5rem; display: flex; align-items: center; justify-content: center;}
+        .post-options-btn:hover { background: var(--cds-hover-ui); color: var(--cds-text-primary); }
+        .post-dropdown { display: none; position: absolute; right: 0; top: 100%; background: var(--cds-layer-01); border: 1px solid var(--cds-border-subtle); box-shadow: 0 2px 6px rgba(0,0,0,0.1); z-index: 10; min-width: 120px; overflow: hidden; }
+        .post-dropdown.show { display: block; }
+        .post-dropdown-item { width: 100%; text-align: left; padding: 0.75rem 1rem; background: transparent; border: none; font-size: 0.875rem; color: var(--cds-danger); cursor: pointer; font-family: inherit; font-weight: 600; }
+        .post-dropdown-item:hover { background: var(--cds-hover-ui); }
+
+        .post-bubble { background-color: var(--cds-layer-02); padding: 1.25rem; color: var(--cds-text-secondary); font-size: 1rem; line-height: 1.5; word-break: break-word; }
+
+        .post-actions { display: flex; gap: 1.5rem; align-items: center; padding-top: 0.5rem; }
+        .action-btn { background: transparent; border: none; color: var(--cds-text-secondary); font-size: 0.875rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: color 110ms; padding: 0; }
+        .action-btn:hover { color: var(--cds-text-primary); }
+        .action-btn svg { fill: currentColor; }
+        .action-btn.liked { color: var(--cds-danger); } 
+
+        .comments-wrapper { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s cubic-bezier(0.2, 0, 0.38, 0.9); }
+        .comments-wrapper.open { grid-template-rows: 1fr; }
+        .comments-inner { overflow: hidden; }
+        .comments-content { display: flex; flex-direction: column; gap: 1.5rem; padding-top: 1.5rem; margin-top: 1rem; border-top: 1px solid var(--cds-border-subtle); }
+        
+        .reply-input-wrapper { display: flex; gap: 1rem; align-items: stretch; }
+        .reply-input-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--cds-border-subtle); }
+        .reply-input { flex: 1; height: 36px; padding: 0 1rem; border: 1px solid var(--cds-border-subtle); background: var(--cds-field-01); color: var(--cds-text-primary); font-size: 0.875rem; outline: none; border-bottom: 1px solid var(--cds-border-subtle); }
+        .reply-input:focus { border-bottom: 2px solid var(--cds-interactive-01); }
+        .btn-reply-send { background: transparent; color: var(--cds-interactive-01); border: none; font-weight: 600; cursor: pointer; padding: 0 0.5rem; }
+
+        .reply-row { display: flex; gap: 1rem; align-items: flex-start; padding: 0.75rem 0; }
+        .reply-content { flex: 1; background: var(--cds-layer-02); padding: 1rem; }
+        
+        .reply-header { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.25rem; }
+        .reply-name { font-size: 0.875rem; font-weight: 600; color: var(--cds-text-primary); display: flex; gap: 0.25rem; }
+        .reply-time { font-size: 0.875rem; color: var(--cds-text-placeholder); font-weight: 400;} 
+        
+        .reply-text { font-size: 0.875rem; color: var(--cds-text-secondary); line-height: 1.4; }
+        .reply-actions { display: flex; gap: 1rem; margin-top: 0.75rem; } 
+
+        /* CLASSES PARA RESPONSIVIDADE DE TEXTO */
+        .name-mobile { display: none; }
+        .name-desktop { display: inline; }
+
+        /* --- MODO RESPONSIVO MOBILE CORRIGIDO --- */
+        body.menu-closed .side-nav { transform: translateX(-256px); }
+        body.menu-closed .main-content { margin-left: 0; }
+
+        @media (max-width: 768px) {
+            .side-nav { transform: translateX(-256px); }
+            
+            .main-content { margin-left: 0; padding: 0; }
+            .container { padding: 1.5rem; }
+            body.menu-open-mobile .side-nav { transform: translateX(0); }
+            
+            /* Oculta desktop, exibe mobile abreviado */
+            .name-desktop { display: none !important; }
+            .name-mobile { display: inline !important; }
+
+            .header h1 { font-size: 0; margin-left: 0.5rem; }
+            .header h1::after { content: "Bolão IBM 26"; font-size: 1rem; }
+            .header-user-area { gap: 0.5rem; padding-right: 0.5rem;}
+            #user-name-display { max-width: 70px; }
+        }
+        @media (max-width: 500px) {
+            .chat-input-area { flex-direction: column; }
+            .btn-primary { width: 100%; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+<header class="header">
+    <button class="header-action-btn" id="menu-toggle" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="white"><path d="M4 6H28V8H4zM4 15H28V17H4zM4 24H28V26H4z"></path></svg>
+    </button>
+    <button class="header-action-btn" id="theme-toggle" aria-label="Trocar Tema">
+        <img id="theme-icon-img" class="theme-icon-img" src="./icons/night mode.svg" alt="Tema">
+    </button>
+    <h1>Bolão da Copa do Mundo FIFA 2026</h1>
+    <div class="header-user-area">
+        <img id="user-photo" src="" alt="Avatar">
+        <span id="user-name-display"></span>
+        <button id="auth-button" class="btn-header-outline">Login IBM</button>
+    </div>
+</header>
+
+<aside class="side-nav" id="side-nav">
+    <nav>
+        <ul class="side-nav-list">
+            <li class="side-nav-item"><a href="index.html">Visão Geral</a></li>
+            <li class="side-nav-item"><a href="palpites.html">Meus Palpites</a></li>
+            <li class="side-nav-item active"><a href="ranking.html">Ranking Geral</a></li>
+            <li class="side-nav-item"><a href="#">Regras</a></li>
+        </ul>
+    </nav>
+</aside>
+
+<div class="main-content">
+    <main class="container">
+        <header class="page-header">
+            <h2 class="page-title">Ranking Geral</h2>
+            <p style="color: var(--cds-text-secondary);">Acompanhe os líderes do bolão. A pontuação oficial começará a ser contabilizada em Junho de 2026.</p>
+        </header>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 10%; text-align: center;">#</th>
+                        <th style="width: 45%;">IBMista</th>
+                        <th style="width: 20%; text-align: center;">Pontos</th>
+                        <th style="width: 25%; text-align: center;">Palpites</th>
+                    </tr>
+                </thead>
+                <tbody id="ranking-tbody">
+                    <tr><td colspan="4" class="loader">Carregando dados da nuvem...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination-container">
+            <span class="pagination-text" id="pagination-text">1–25 de 25 itens</span>
+            <div class="pagination-controls">
+                <button class="pagination-btn" disabled>
+                    <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M20 24L10 16 20 8z"></path></svg>
+                </button>
+                <button class="pagination-btn" disabled>
+                    <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M12 8l10 8-10 8z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="new-post-card">
+            <div class="new-post-header">Novo Post</div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" class="chat-input" placeholder="Escreva um texto..." maxlength="250">
+                <button id="btn-enviar-chat" class="btn-primary">Postar</button>
+            </div>
+        </div>
+
+        <div id="chat-feed" class="chat-feed">
+            <div class="loader">Conectando ao mural...</div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const menuToggle = document.getElementById('menu-toggle');
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIconImg = document.getElementById('theme-icon-img');
+        const THEME_KEY = 'ibm_bolao_theme_pref';
+        const SESSION_KEY = 'ibm_bolao_2026_session';
+        
+        // SUA URL DO RENDER
+        const API_BASE_URL = 'https://render-74qy.onrender.com';
+
+        const updateThemeUI = (theme) => {
+            document.body.setAttribute('data-theme', theme);
+            themeIconImg.src = theme === 'dark' ? './icons/night mode.svg' : './icons/night mode.svg';
+            localStorage.setItem(THEME_KEY, theme);
+        };
+        updateThemeUI(localStorage.getItem(THEME_KEY) || 'light');
+
+        themeToggle.addEventListener('click', () => {
+            const newTheme = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            updateThemeUI(newTheme);
+        });
+
+        menuToggle.addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                document.body.classList.toggle('menu-open-mobile');
+            } else {
+                document.body.classList.toggle('menu-closed');
+            }
+        });
+
+        window.addEventListener('click', function(e) {
+            if (!e.target.closest('.post-options-container')) {
+                document.querySelectorAll('.post-dropdown.show').forEach(el => el.classList.remove('show'));
+            }
+        });
+
+        const getAvatarUrl = (email, name) => {
+            const emailLimpo = email ? email.toLowerCase().trim() : '';
+            if (emailLimpo) return `https://w3-ui-unified-profile-proxy.w3-ui.dal.app.cirrus.ibm.com/up-api-proxy/v3/image/${emailLimpo}?def=avatar`;
+            return `https://ui-avatars.com/api/?name=${name}&background=0f62fe&color=fff`;
+        };
+
+        const timeSince = (dateString) => {
+            const date = new Date(dateString);
+            const seconds = Math.floor((new Date() - date) / 1000);
+            let interval = seconds / 86400; 
+            if (interval >= 1) return Math.floor(interval) + " d atrás";
+            interval = seconds / 3600; 
+            if (interval >= 1) return Math.floor(interval) + " h atrás";
+            interval = seconds / 60; 
+            if (interval >= 1) return Math.floor(interval) + " min atrás";
+            return "agora mesmo";
+        };
+
+        // Função de resumir o nome
+        const formatName = (fullName) => {
+            if (!fullName) return 'Usuário';
+            const parts = fullName.trim().split(' ');
+            if (parts.length === 1) return parts[0];
+            return `${parts[0]} ${parts[1].charAt(0)}.`;
+        };
+
+        let currentUserEmail = '';
+        let currentUserName = '';
+
+        const renderUser = (user) => {
+            if (!user) return;
+            currentUserEmail = user.email;
+            currentUserName = user.name;
+            document.getElementById('user-name-display').innerText = `Olá, ${user.name.split(' ')[0]}`;
+            document.getElementById('auth-button').innerText = 'Sair';
+            const photo = document.getElementById('user-photo');
+            photo.style.display = 'block';
+            photo.src = getAvatarUrl(user.email, user.name);
+        };
+
+        const savedUser = sessionStorage.getItem(SESSION_KEY);
+        if (savedUser) {
+            renderUser(JSON.parse(savedUser));
+        }
+
+        let appID;
+        const inicializarAuth = async () => {
+            if (typeof AppID === 'undefined') { setTimeout(inicializarAuth, 500); return; }
+            appID = new AppID();
+            try {
+                await appID.init({
+                    clientId: "38f193b0-dbfc-43ac-a6fc-310a38ae7975",
+                    discoveryEndpoint: "https://au-syd.appid.cloud.ibm.com/oauth/v4/876cacdf-7cc1-4039-9280-3bc4495d657d/.well-known/openid-configuration"
+                });
+            } catch (e) { console.error("Erro AppID:", e); }
+        };
+
+        document.getElementById('auth-button').addEventListener('click', async () => {
+            if(document.getElementById('auth-button').innerText === 'Sair') {
+                sessionStorage.removeItem(SESSION_KEY);
+                window.location.reload(); 
+                return;
+            }
+            try {
+                const tokens = await appID.signin({ redirectUri: window.location.href });
+                sessionStorage.setItem(SESSION_KEY, JSON.stringify(tokens.idTokenPayload));
+                window.location.reload(); 
+            } catch (e) { console.error("Erro Login:", e); }
+        });
+
+        inicializarAuth();
+
+        async function fetchRanking() {
+            const tbody = document.getElementById('ranking-tbody');
+            const table = document.querySelector('.table-container table');
+            
+            const oldTfoot = table.querySelector('tfoot');
+            if(oldTfoot) oldTfoot.remove();
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/ranking`);
+                const data = await response.json();
+                if (!response.ok || !data.success) throw new Error("Erro API");
+
+                tbody.innerHTML = ''; 
+                const ranking = data.ranking || [];
+                
+                let userRankObj = null;
+                let userRankPos = '-';
+                if (currentUserEmail) {
+                    const idx = ranking.findIndex(u => u.email === currentUserEmail);
+                    if (idx !== -1) {
+                        userRankObj = ranking[idx];
+                        userRankPos = idx + 1;
+                    }
+                }
+
+                const totalRows = Math.max(25, ranking.length);
+                
+                for (let i = 0; i < totalRows; i++) {
+                    const pos = i + 1;
+                    let posClass = pos === 1 ? 'pos-1' : pos === 2 ? 'pos-2' : pos === 3 ? 'pos-3' : '';
+                    
+                    const row = document.createElement('tr');
+
+                    if (i < ranking.length) {
+                        const user = ranking[i];
+                        const avatarUrl = getAvatarUrl(user.email, user.nome);
+                        // AQUI: Aplica a dupla classe do Desktop/Mobile no nome
+                        row.innerHTML = `
+                            <td style="text-align: center;" class="${posClass}">${pos}º</td>
+                            <td>
+                                <div class="user-cell">
+                                    <img src="${avatarUrl}" class="avatar-small" alt="${user.nome}" onerror="this.src='https://ui-avatars.com/api/?name=${user.nome}&background=0f62fe&color=fff'">
+                                    <span class="name-desktop">${user.nome}</span>
+                                    <span class="name-mobile">${formatName(user.nome)}</span>
+                                </div>
+                            </td>
+                            <td style="text-align: center;" class="pontos-cell">${user.pontos}</td>
+                            <td style="text-align: center;">${user.totalPalpites}</td>
+                        `;
+                    } else {
+                        row.classList.add('ghost-row');
+                        row.innerHTML = `
+                            <td style="text-align: center; color: var(--cds-text-placeholder);">${pos}º</td>
+                            <td>
+                                <div class="user-cell" style="color: var(--cds-text-placeholder); font-weight: 400;">
+                                    <div class="ghost-avatar">
+                                        <svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor"><path d="M16 4a5 5 0 1 1-5 5 5 5 0 0 1 5-5m0-2a7 7 0 1 0 7 7A7 7 0 0 0 16 2z"></path><path d="M26 30H6a2 2 0 0 1-2-2v-3a7 7 0 0 1 7-7h10a7 7 0 0 1 7 7v3a2 2 0 0 1-2 2zM11 20a5 5 0 0 0-5 5v3h20v-3a5 5 0 0 0-5-5z"></path></svg>
+                                    </div>
+                                    Aguardando jogador...
+                                </div>
+                            </td>
+                            <td style="text-align: center; color: var(--cds-text-placeholder);">--</td>
+                            <td style="text-align: center; color: var(--cds-text-placeholder);">--</td>
+                        `;
+                    }
+                    tbody.appendChild(row);
+                }
+
+                if (currentUserEmail) {
+                    const tfoot = document.createElement('tfoot');
+                    tfoot.className = 'sticky-user-tfoot';
+                    
+                    const displayNome = currentUserName || 'Você';
+                    const avatarUser = getAvatarUrl(currentUserEmail, displayNome);
+                    const userPts = userRankObj ? userRankObj.pontos : 0;
+                    const userPalps = userRankObj ? userRankObj.totalPalpites : 0;
+                    
+                    // AQUI: Aplica a dupla classe no rodapé fixo
+                    tfoot.innerHTML = `
+                        <tr>
+                            <td style="text-align: center; font-weight: 600;">${userRankPos}º</td>
+                            <td>
+                                <div class="user-cell">
+                                    <img src="${avatarUser}" class="avatar-small" alt="${displayNome}" onerror="this.src='https://ui-avatars.com/api/?name=${displayNome}&background=0f62fe&color=fff'">
+                                    <span class="name-desktop">${displayNome} (Você)</span>
+                                    <span class="name-mobile">${formatName(displayNome)} (Você)</span>
+                                </div>
+                            </td>
+                            <td style="text-align: center;" class="pontos-cell">${userPts}</td>
+                            <td style="text-align: center;">${userPalps}</td>
+                        </tr>
+                    `;
+                    table.appendChild(tfoot);
+                }
+
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--cds-danger); padding: 2rem;">Não foi possível carregar o ranking.</td></tr>`;
+            }
+        }
+
+        const loadChat = async () => {
+            const feed = document.getElementById('chat-feed');
+            try {
+                const response = await fetch(`${API_BASE_URL}/chat`);
+                const data = await response.json();
+                
+                if(data.success && data.mensagens.length > 0) {
+                    feed.innerHTML = '';
+                    data.mensagens.forEach(msg => {
+                        const relativeTime = timeSince(msg.timestamp);
+                        const nomeExibicao = msg.user_name || msg.user_email.split('@')[0];
+                        const avatarPai = getAvatarUrl(msg.user_email, msg.user_name);
+                        
+                        const likes = msg.likes || [];
+                        const hasLiked = likes.includes(currentUserEmail);
+                        const likeClass = hasLiked ? 'liked' : '';
+                        
+                        const replies = msg.replies || [];
+                        let repliesHtml = '';
+
+                        if (replies.length > 0) {
+                            replies.forEach(rep => {
+                                const repTime = timeSince(rep.timestamp);
+                                const repAvatar = getAvatarUrl(rep.user_email, rep.user_name);
+                                const repNome = rep.user_name || rep.user_email.split('@')[0];
+                                
+                                const repLikes = rep.likes || [];
+                                const repHasLiked = repLikes.includes(currentUserEmail);
+                                const repLikeClass = repHasLiked ? 'liked' : '';
+                                const replyKey = rep.reply_id || rep.user_email;
+
+                                // AQUI: Aplica a dupla classe nas respostas
+                                repliesHtml += `
+                                    <div>
+                                        <div class="reply-row">
+                                            <img src="${repAvatar}" class="reply-input-avatar" onerror="this.src='https://ui-avatars.com/api/?name=${repNome}&background=0f62fe&color=fff'">
+                                            <div class="reply-content">
+                                                <div class="reply-header">
+                                                    <span class="reply-name">
+                                                        <span class="name-desktop">${repNome}</span>
+                                                        <span class="name-mobile">${formatName(repNome)}</span>
+                                                    </span>
+                                                    <span class="reply-time">${repTime}</span>
+                                                </div>
+                                                <p class="reply-text">${rep.mensagem}</p>
+                                                <div class="reply-actions">
+                                                    <button class="action-btn ${repLikeClass}" onclick="toggleReplyLike('${msg._id}', '${replyKey}')">
+                                                        <svg width="14" height="14" viewBox="0 0 32 32"><path d="M16 29.71l-1.41-1.3C6.39 20.85 2 16.51 2 11.14 2 7.05 5.05 4 9.14 4c2.32 0 4.5 1.13 5.86 2.91C16.36 5.13 18.54 4 20.86 4 24.95 4 28 7.05 28 11.14c0 5.37-4.39 9.71-12.59 17.27L16 29.71z"></path></svg>
+                                                        ${repLikes.length > 0 ? repLikes.length : 'Curtir'}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                        }
+
+                        let optionsHtml = '';
+                        if (currentUserEmail === msg.user_email) {
+                            optionsHtml = `
+                                <div class="post-options-container">
+                                    <button class="post-options-btn" onclick="toggleMenu('${msg._id}')">
+                                        <svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor"><circle cx="16" cy="8" r="2"></circle><circle cx="16" cy="16" r="2"></circle><circle cx="16" cy="24" r="2"></circle></svg>
+                                    </button>
+                                    <div id="menu-${msg._id}" class="post-dropdown">
+                                        <button class="post-dropdown-item" onclick="deletePost('${msg._id}')">Apagar Post</button>
+                                    </div>
+                                </div>
+                            `;
+                        }
+
+                        const oldWrapper = document.getElementById(`comments-wrapper-${msg._id}`);
+                        const wasOpen = oldWrapper && oldWrapper.classList.contains('open') ? 'open' : '';
+
+                        // AQUI: Aplica a dupla classe no chat principal
+                        feed.innerHTML += `
+                            <div class="chat-post-card">
+                                <div class="post-header">
+                                    <img src="${avatarPai}" class="post-avatar" onerror="this.src='https://ui-avatars.com/api/?name=${msg.user_name}&background=0f62fe&color=fff'">
+                                    <div class="post-author-info">
+                                        <span class="post-name">
+                                            <span class="name-desktop">${nomeExibicao}</span>
+                                            <span class="name-mobile">${formatName(nomeExibicao)}</span>
+                                        </span>
+                                        <div class="post-meta">
+                                            <span>${relativeTime}</span>
+                                        </div>
+                                    </div>
+                                    ${optionsHtml}
+                                </div>
+                                
+                                <div class="post-bubble">
+                                    ${msg.mensagem}
+                                </div>
+                                
+                                <div class="post-actions">
+                                    <button class="action-btn ${likeClass}" onclick="toggleLike('${msg._id}')">
+                                        <svg width="18" height="18" viewBox="0 0 32 32"><path d="M16 29.71l-1.41-1.3C6.39 20.85 2 16.51 2 11.14 2 7.05 5.05 4 9.14 4c2.32 0 4.5 1.13 5.86 2.91C16.36 5.13 18.54 4 20.86 4 24.95 4 28 7.05 28 11.14c0 5.37-4.39 9.71-12.59 17.27L16 29.71z"></path></svg>
+                                        ${likes.length} Curtidas
+                                    </button>
+                                    <button class="action-btn" onclick="toggleCommentsBox('${msg._id}')">
+                                        <svg width="18" height="18" viewBox="0 0 32 32"><path d="M17.74 30L16 29l4-7h6a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9v2H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4h-4.84z"></path></svg>
+                                        ${replies.length} Comentários
+                                    </button>
+                                </div>
+
+                                <div id="comments-wrapper-${msg._id}" class="comments-wrapper ${wasOpen}">
+                                    <div class="comments-inner">
+                                        <div class="comments-content">
+                                            ${repliesHtml}
+                                            <div class="reply-input-wrapper">
+                                                <img src="${getAvatarUrl(currentUserEmail, currentUserName)}" class="reply-input-avatar" onerror="this.style.display='none'">
+                                                <input type="text" id="reply-input-${msg._id}" class="reply-input" placeholder="Adicione um comentário..." maxlength="150">
+                                                <button class="btn-reply-send" onclick="sendReply('${msg._id}')">Postar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        `;
+                    });
+                } else {
+                    feed.innerHTML = '<div style="color: var(--cds-text-secondary); text-align: center; padding: 2rem;">Nenhum post ainda. Seja o primeiro a puxar o assunto!</div>';
+                }
+            } catch(e) {
+                feed.innerHTML = '<div style="color: #da1e28; text-align: center; padding: 2rem;">Erro ao carregar o mural.</div>';
+            }
+        };
+
+        document.getElementById('btn-enviar-chat').addEventListener('click', async () => {
+            const input = document.getElementById('chat-input');
+            const texto = input.value.trim();
+            const btn = document.getElementById('btn-enviar-chat');
+            
+            if (!savedUser) return alert("Faça login na IBM para postar!"); 
+            if (!texto) return; 
+            
+            const userObj = JSON.parse(savedUser);
+            input.value = '';
+            btn.disabled = true;
+            btn.textContent = '...';
+
+            try {
+                await fetch(`${API_BASE_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_email: userObj.email, user_name: userObj.name, mensagem: texto })
+                });
+                await loadChat(); 
+            } catch(e) { alert("Erro ao enviar. Tente novamente."); } 
+            finally { btn.disabled = false; btn.textContent = 'Postar'; }
+        });
+
+        window.toggleMenu = (msgId) => {
+            document.querySelectorAll('.post-dropdown.show').forEach(el => {
+                if (el.id !== `menu-${msgId}`) el.classList.remove('show');
+            });
+            document.getElementById(`menu-${msgId}`).classList.toggle('show');
+        };
+
+        window.deletePost = async (msgId) => {
+            if (!confirm("Apagar este post permanentemente?")) return;
+            if (!savedUser) return;
+            const userObj = JSON.parse(savedUser);
+            
+            try {
+                await fetch(`${API_BASE_URL}/chat/delete`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ msg_id: msgId, user_email: userObj.email })
+                });
+                loadChat(); 
+            } catch(e) { alert("Erro ao apagar."); }
+        };
+
+        window.toggleLike = async (msgId) => {
+            if (!savedUser) return alert("Faça login para curtir!");
+            const userObj = JSON.parse(savedUser);
+            try {
+                await fetch(`${API_BASE_URL}/chat/like`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ msg_id: msgId, user_email: userObj.email })
+                });
+                loadChat(); 
+            } catch(e) { console.error(e); }
+        };
+
+        window.toggleReplyLike = async (msgId, replyId) => {
+            if (!savedUser) return alert("Faça login para curtir!");
+            const userObj = JSON.parse(savedUser);
+            try {
+                await fetch(`${API_BASE_URL}/chat/reply/like`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ msg_id: msgId, reply_id: replyId, user_email: userObj.email })
+                });
+                await loadChat(); 
+                document.getElementById(`comments-wrapper-${msgId}`).classList.add('open');
+            } catch(e) { console.error(e); }
+        };
+
+        window.toggleCommentsBox = (msgId) => {
+            const box = document.getElementById(`comments-wrapper-${msgId}`);
+            box.classList.toggle('open');
+            if(box.classList.contains('open')) {
+                setTimeout(() => {
+                    const input = document.getElementById(`reply-input-${msgId}`);
+                    if (input) input.focus();
+                }, 350); 
+            }
+        };
+
+        window.sendReply = async (msgId) => {
+            if (!savedUser) return alert("Faça login para responder!");
+            const input = document.getElementById(`reply-input-${msgId}`);
+            const texto = input.value.trim();
+            if (!texto) return;
+
+            const userObj = JSON.parse(savedUser);
+            input.disabled = true;
+
+            try {
+                await fetch(`${API_BASE_URL}/chat/reply`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ msg_id: msgId, user_email: userObj.email, user_name: userObj.name, mensagem: texto })
+                });
+                await loadChat(); 
+                document.getElementById(`comments-wrapper-${msgId}`).classList.add('open');
+            } catch(e) { 
+                alert("Erro ao responder."); 
+                input.disabled = false;
+            }
+        };
+
+        document.getElementById('chat-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('btn-enviar-chat').click();
+        });
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.target.classList.contains('reply-input')) {
+                const msgId = e.target.id.split('reply-input-')[1];
+                window.sendReply(msgId);
+            }
+        });
+
+        fetchRanking();
+        loadChat();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBM - Bolão Copa 2026</title>
+    <script src="./appid.umd.min.js"></script>
+    <style>
+        /* --- Carbon Design System Tokens --- */
+        :root {
+            --cds-background: #ffffff;
+            --cds-text-primary: #161616;
+            --cds-text-secondary: #525252;
+            --cds-text-placeholder: #a8a8a8;
+            --cds-interactive-01: #0f62fe;
+            --cds-interactive-01-hover: #4589ff;
+            --cds-ui-background: #f4f4f4;
+            --cds-border-subtle: #e0e0e0;
+            --cds-header-bg: #161616;
+            --cds-card-bg: #f4f4f4;
+            --cds-layer-01: #ffffff;
+            --cds-field-01: #f4f4f4;
+            --cds-hover-ui: #e5e5e5;
+            --cds-danger: #da1e28;
+        }
+        [data-theme="dark"] {
+            --cds-background: #161616;
+            --cds-text-primary: #f4f4f4;
+            --cds-text-secondary: #c6c6c6;
+            --cds-text-placeholder: #6f6f6f;
+            --cds-interactive-01: #0f62fe;
+            --cds-interactive-01-hover: #4589ff;
+            --cds-ui-background: #262626;
+            --cds-border-subtle: #393939;
+            --cds-header-bg: #000000;
+            --cds-card-bg: #262626;
+            --cds-layer-01: #262626;
+            --cds-field-01: #393939;
+            --cds-hover-ui: #353535;
+            --cds-danger: #fa4d56;
+        }
+
+        @font-face { font-family: 'IBM Plex Sans'; src: url('./fonts/IBMPlexSans-Light.otf'); font-weight: 300; }
+        @font-face { font-family: 'IBM Plex Sans'; src: url('./fonts/IBMPlexSans-Regular.otf'); font-weight: 400; }
+        @font-face { font-family: 'IBM Plex Sans'; src: url('./fonts/IBMPlexSans-SemiBold.otf'); font-weight: 600; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.2s, color 0.1s; }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+            background-color: var(--cds-background);
+            color: var(--cds-text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 80px;
+        }
+
+        /* --- Header & Nav --- */
+        .header { position: fixed; top: 0; left: 0; width: 100%; height: 56px; z-index: 9999; background-color: var(--cds-header-bg); color: #ffffff; display: flex; align-items: center; border-bottom: 4px solid var(--cds-interactive-01); }
+        .header h1 { font-weight: 600; font-size: 1rem; margin-left: 1rem; color: #fff; white-space: nowrap; overflow: hidden;}
+        
+        .header-action-btn { background: transparent; border: none; border-right: 1px solid #393939; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 52px; width: 56px; transition: background 110ms; flex-shrink: 0; }
+        .header-action-btn:hover { background-color: #393939; }
+        .theme-icon-img { width: 20px; height: 20px; filter: invert(1); }
+        
+        .header-user-area { margin-left: auto; display: flex; align-items: center; height: 100%; padding-right: 0;}
+        
+        /* --- Dropdown do Usuário no Header --- */
+        .user-dropdown-container { position: relative; display: flex; align-items: center; height: 100%; }
+        .user-menu-btn { 
+            background: transparent; border: none; color: #ffffff; cursor: pointer; 
+            display: flex; align-items: center; gap: 0.75rem; height: 100%; padding: 0 1.5rem;
+            transition: background 110ms; font-family: inherit; outline: none;
+        }
+        .user-menu-btn:hover, .user-menu-btn.open { background-color: #393939; }
+        
+        #user-photo-small { 
+            width: 32px; height: 32px; border-radius: 50%; display: none; 
+            border: 1px solid rgba(255,255,255,0.2); object-fit: cover; flex-shrink: 0; 
+            cursor: pointer; transition: opacity 0.2s ease;
+        }
+        #user-photo-small:hover { opacity: 0.8; }
+        
+        #user-name-display { font-size: 0.875rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .user-dropdown-menu { 
+            position: absolute; right: 0; top: 56px; width: 100%; 
+            background: var(--cds-layer-01); border: 1px solid var(--cds-border-subtle); border-top: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex-direction: column; z-index: 10000;
+            visibility: hidden; opacity: 0; transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.2, 0, 0.38, 0.9), visibility 0.2s ease;
+            display: flex; 
+        }
+        .user-dropdown-menu.show { 
+            visibility: visible; opacity: 1; transform: translateY(0);
+        }
+        
+        .user-dropdown-item { 
+            padding: 1rem 1.5rem; color: var(--cds-text-primary); text-decoration: none; 
+            font-size: 0.875rem; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--cds-border-subtle);
+            cursor: pointer; width: 100%; display: block; font-family: inherit; font-weight: 400; 
+        }
+        .user-dropdown-item:last-child { border-bottom: none; }
+        .user-dropdown-item:hover { background-color: var(--cds-hover-ui); }
+
+        .btn-header-outline { background-color: transparent; color: #ffffff; border: 1px solid #393939; margin-right: 1.5rem; padding: 0 1rem; font-size: 0.75rem; cursor: pointer; transition: all 110ms ease; font-weight: 600; white-space: nowrap; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0; flex-shrink: 0; }
+        .btn-header-outline:hover { background-color: #353535; border-color: #8d8d8d; }
+
+        /* --- Side Nav --- */
+        .side-nav {
+            position: fixed; top: 56px; left: 0; width: 256px; height: calc(100vh - 56px);
+            background-color: var(--cds-ui-background); border-right: 1px solid var(--cds-border-subtle);
+            z-index: 9000; transition: transform 200ms cubic-bezier(0.2, 0, 0.38, 0.9);
+        }
+        .side-nav-list { list-style: none; padding-top: 1rem; }
+        .side-nav-item a { display: block; padding: 0.75rem 1rem 0.75rem 2rem; text-decoration: none; color: var(--cds-text-secondary); font-size: 0.875rem; border-left: 4px solid transparent; }
+        .side-nav-item a:hover { background-color: var(--cds-border-subtle); color: var(--cds-text-primary); }
+        .side-nav-item.active a { background-color: var(--cds-border-subtle); color: var(--cds-text-primary); border-left-color: var(--cds-interactive-01); font-weight: 600; }
+
+        /* --- Content --- */
+        .main-content { margin-top: 56px; margin-left: 256px; min-height: calc(100vh - 56px); transition: margin-left 200ms; }
+        .container { max-width: 1056px; margin: 0 auto; padding: 2rem; }
+
+        /* HERO SECTION */
+        .hero-section { 
+            position: relative; 
+            width: 100%; 
+            min-height: 60vh; 
+            display: flex; 
+            align-items: center; 
+            background-color: #000; 
+            overflow: hidden; 
+        }
+        
+        .hero-video { 
+            position: absolute; 
+            top: -20%; 
+            left: 0; 
+            width: 100%; 
+            height: 140%; 
+            object-fit: cover; 
+            z-index: 0; 
+            opacity: 0.5; 
+            pointer-events: none; 
+        }
+        
+        .hero-content { 
+            position: relative; 
+            z-index: 2; 
+            color: #ffffff; 
+            padding: 2rem; 
+            width: 100%; 
+            max-width: 1056px; 
+            margin: 0 auto; 
+        }
+
+        .card { background-color: var(--cds-background); padding: 2.5rem; border: 1px solid var(--cds-border-subtle); box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-top: -3rem; position: relative; z-index: 10; border-top: 4px solid var(--cds-interactive-01); border-radius: 0;}
+
+        /* Grid de Curiosidades */
+        .curiosities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 3rem; 
+        }
+        .curiosity-card {
+            background-color: var(--cds-ui-background);
+            padding: 1.5rem;
+            border-left: 4px solid var(--cds-interactive-01);
+        }
+        .curiosity-number {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--cds-interactive-01);
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+
+        /* --- CARROSSEL AUTOMÁTICO DE NOTÍCIAS --- */
+        .news-section-title { font-weight: 400; font-size: 1.25rem; margin-bottom: 1.5rem; padding-top: 2rem; border-top: 1px solid var(--cds-border-subtle); display: flex; align-items: center; gap: 0.5rem; }
+        .news-slider-wrapper { position: relative; width: 100%; height: 320px; background-color: var(--cds-ui-background); border: 1px solid var(--cds-border-subtle); box-shadow: 0 2px 6px rgba(0,0,0,0.05); overflow: hidden; }
+        #news-slider-content { width: 100%; height: 100%; position: relative; }
+
+        .news-slide { display: none; width: 100%; height: 100%; text-decoration: none; color: inherit; background-color: var(--cds-ui-background); position: absolute; top: 0; left: 0; }
+        .news-slide.active { display: flex; animation: fadeIn 0.4s cubic-bezier(0.2, 0, 0.38, 0.9); z-index: 2; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(15px); } to { opacity: 1; transform: translateX(0); } }
+
+        .news-slide-img { width: 45%; height: 100%; object-fit: cover; background-color: var(--cds-border-subtle); color: transparent; }
+        .news-slide-content { width: 55%; height: 100%; padding: 2.5rem; display: flex; flex-direction: column; justify-content: center; background-color: var(--cds-ui-background); overflow: hidden; }
+
+        .news-source { font-size: 0.75rem; color: var(--cds-interactive-01); font-weight: 600; text-transform: uppercase; margin-bottom: 0.75rem; letter-spacing: 0.5px; flex-shrink: 0; }
+        .news-title { font-size: 1.5rem; font-weight: 300; line-height: 1.3; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+        .news-date { font-size: 0.875rem; color: var(--cds-text-placeholder); margin-top: auto; }
+
+        /* --- Controles Carbon --- */
+        .carousel-controls { position: absolute; bottom: 0; right: 0; display: flex; z-index: 10; }
+        .carousel-btn { width: 48px; height: 48px; background-color: var(--cds-ui-background); border: none; border-top: 1px solid var(--cds-border-subtle); border-left: 1px solid var(--cds-border-subtle); color: var(--cds-text-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background-color 0.15s, color 0.15s; }
+        .carousel-btn:hover { background-color: var(--cds-interactive-01); color: #ffffff; }
+
+        .news-indicators { position: absolute; bottom: 1.5rem; right: 7rem; display: flex; gap: 0.5rem; z-index: 10; }
+        .news-indicator { width: 32px; height: 4px; background-color: var(--cds-border-subtle); cursor: pointer; transition: background-color 0.3s ease; border-radius: 2px; }
+        .news-indicator.active { background-color: var(--cds-interactive-01); }
+
+        .api-message { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 2rem; color: var(--cds-text-secondary); font-weight: 600; text-align: center; }
+
+        /* --- Botões Principais --- */
+        .btn-primary { background-color: var(--cds-interactive-01); color: #ffffff; border: none; padding: 0.875rem 2rem; font-size: 0.875rem; cursor: pointer; transition: background 110ms; font-weight: 600; white-space: nowrap; border-radius: 0; height: 48px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+        .btn-primary:hover:not(:disabled) { background-color: var(--cds-interactive-01-hover); color: #ffffff;}
+        
+        .floating-action-btn { position: fixed; bottom: 2.5rem; right: 2.5rem; background-color: var(--cds-interactive-01); color: #ffffff; border: none; padding: 0 1.5rem; height: 48px; border-radius: 0; display: inline-flex; align-items: center; gap: 0.75rem; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25); text-decoration: none; z-index: 9900; opacity: 0; visibility: hidden; transform: translateY(20px); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.2, 0, 0.38, 0.9), visibility 0.3s ease, background-color 110ms; }
+        .floating-action-btn.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+        .floating-action-btn:hover { background-color: var(--cds-interactive-01-hover); color: #ffffff; }
+
+        /* --- MODO RESPONSIVO MOBILE CORRIGIDO --- */
+        body.menu-closed .side-nav { transform: translateX(-256px); }
+        body.menu-closed .main-content { margin-left: 0; }
+        
+        @media (max-width: 768px) { 
+            .side-nav { transform: translateX(-256px); } 
+            
+            /* Zera o padding do wrapper principal para o video sangrar */
+            .main-content { margin-left: 0; padding: 0;} 
+            
+            /* Retorna o padding interno no conteudo do video */
+            .hero-content { padding: 2rem 1.5rem; }
+            
+            /* E dá padding no container branco debaixo do video */
+            .container { padding: 1.5rem; }
+            
+            /* Ajuste da altura do card para compensar */
+            .card { padding: 1.5rem; margin-top: -1.5rem;}
+            
+            body.menu-open-mobile .side-nav { transform: translateX(0); } 
+            .floating-action-btn { bottom: 1.5rem; right: 1.5rem; }
+
+            /* Ajustes Título e Cabeçalho no Mobile */
+            .header h1 { font-size: 0; margin-left: 0.5rem; }
+            .header h1::after { content: "Bolão 2026"; font-size: 1rem; }
+            .user-menu-btn { padding: 0 0.5rem; gap: 0.5rem; }
+            #user-name-display { max-width: 70px; }
+
+            .news-slider-wrapper { height: 450px; } 
+            .news-slide.active { flex-direction: column; }
+            .news-slide-img { width: 100%; height: 200px; flex-shrink: 0;}
+            .news-slide-content { width: 100%; padding: 1.5rem 1.5rem 4rem 1.5rem; height: calc(100% - 200px);} 
+            .news-title { font-size: 1.25rem; -webkit-line-clamp: 3;}
+            .news-indicators { right: auto; left: 1.5rem; bottom: 1.5rem; }
+            .carousel-controls { bottom: 0; right: 0; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+<header class="header">
+    <button class="header-action-btn" id="menu-toggle" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="white"><path d="M4 6H28V8H4zM4 15H28V17H4zM4 24H28V26H4z"></path></svg>
+    </button>
+    <button class="header-action-btn" id="theme-toggle" aria-label="Trocar Tema">
+        <img id="theme-icon-img" class="theme-icon-img" src="./icons/night mode.svg" alt="Tema">
+    </button>
+    <h1>Bolão da Copa do Mundo FIFA 2026</h1>
+    <div class="header-user-area">
+        
+        <button id="auth-button" class="btn-header-outline">Login IBM</button>
+        
+        <div id="user-dropdown-container" class="user-dropdown-container" style="display: none;">
+            <button class="user-menu-btn" id="user-menu-btn" aria-haspopup="true" aria-expanded="false">
+                <img id="user-photo-small" src="" alt="Avatar" onclick="window.location.href='perfil.html'">
+                <span id="user-name-display"></span>
+                <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M16 22L6 12l1.4-1.4L16 19.2l8.6-8.6L26 12z"></path></svg>
+            </button>
+            <div id="user-dropdown-menu" class="user-dropdown-menu">
+                <a href="perfil.html" class="user-dropdown-item">Meu Perfil</a>
+                <button id="logout-btn" class="user-dropdown-item">Sair</button>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+<aside class="side-nav" id="side-nav">
+    <nav>
+        <ul class="side-nav-list">
+            <li class="side-nav-item active"><a href="index.html">Visão Geral</a></li>
+            <li class="side-nav-item"><a href="palpites.html">Meus Palpites</a></li>
+            <li class="side-nav-item"><a href="ranking.html">Ranking Geral</a></li>
+            <li class="side-nav-item"><a href="#">Regras</a></li>
+        </ul>
+    </nav>
+</aside>
+
+<div class="main-content">
+    <section class="hero-section">
+        <video class="hero-video" autoplay loop muted playsinline>
+            <source src="The Official FIFA World Cup 26™ Theme.mp4" type="video/mp4">
+        </video>
+        <div class="hero-content">
+            <h2 style="font-size: 3rem; font-weight: 300;">A Copa no Design</h2>
+            <p style="font-size: 1.125rem; font-weight: 300; opacity: 0.9; margin-bottom: 2rem;">Registre seus palpites e dispute a liderança com outros IBMers.</p>
+            
+            <a href="palpites.html" class="btn-primary" id="main-action-btn">
+                Fazer Palpites
+                <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" style="margin-left: 0.75rem;">
+                    <path d="M22 15L14 7l1.4-1.4L24.8 15l-9.4 9.4L14 23l8-8z"></path>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <main class="container">
+        <div class="card">
+            <h2 style="font-size: 1.75rem; font-weight: 300; margin-bottom: 1rem;">Bem-vindo ao Bolão Oficial</h2>
+            <p style="color: var(--cds-text-secondary); margin-bottom: 2rem;">
+                Prepare-se para a maior Copa do Mundo de todos os tempos. O nosso sistema está conectado diretamente à nuvem da IBM para garantir que cada palpite seja registrado de forma segura. Faça suas análises, acompanhe o ranking da equipe e mostre que você é o mestre das estatísticas.
+            </p>
+            
+            <h3 style="font-weight: 400; margin-top: 3rem; margin-bottom: 0.5rem;">Curiosidades do Novo Formato (2026)</h3>
+            <p style="font-size: 0.875rem; color: var(--cds-text-placeholder); margin-bottom: 1rem;">Dados oficiais da FIFA World Cup 26™</p>
+            
+            <div class="curiosities-grid">
+                <div class="curiosity-card">
+                    <div class="curiosity-number">3</div>
+                    <h4 style="margin-bottom: 0.5rem; font-weight: 600;">Países Sedes</h4>
+                    <p style="font-size: 0.875rem; color: var(--cds-text-secondary);">Pela primeira vez na história, o torneio será dividido simultaneamente entre Estados Unidos, Canadá e México.</p>
+                </div>
+                <div class="curiosity-card">
+                    <div class="curiosity-number">48</div>
+                    <h4 style="margin-bottom: 0.5rem; font-weight: 600;">Seleções</h4>
+                    <p style="font-size: 0.875rem; color: var(--cds-text-secondary);">O formato foi expandido! Teremos 12 grupos com 4 times cada, garantindo a maior representatividade global até hoje.</p>
+                </div>
+                <div class="curiosity-card">
+                    <div class="curiosity-number">104</div>
+                    <h4 style="margin-bottom: 0.5rem; font-weight: 600;">Jogos no Total</h4>
+                    <p style="font-size: 0.875rem; color: var(--cds-text-secondary);">Com a adição de uma nova fase eliminatória (os 16-avos de final), a Copa bate um recorde absoluto de partidas.</p>
+                </div>
+            </div>
+
+            <h3 class="news-section-title">
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="currentColor">
+                    <path d="M26 4h-2V2h-2v2H10V2H8v2H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM6 6h2v2h2V6h12v2h2V6h2v6H6zm0 22V14h20v14z"></path>
+                    <path d="M10 23h12v2H10zM10 18h12v2H10z"></path>
+                </svg>
+                Giro da Copa
+            </h3>
+            
+            <div class="news-slider-wrapper">
+                <div id="news-slider-content">
+                    <div class="api-message">Buscando as últimas atualizações da Copa do Mundo...</div>
+                </div>
+
+                <div class="carousel-controls" id="news-controls" style="display: none;">
+                    <button class="carousel-btn" id="news-prev" aria-label="Notícia Anterior">
+                        <svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor"><path d="M20 24L10 16 20 8z"></path></svg>
+                    </button>
+                    <button class="carousel-btn" id="news-next" aria-label="Próxima Notícia">
+                        <svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor"><path d="M12 8l10 8-10 8z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<a href="palpites.html" class="floating-action-btn" id="floating-action-btn">
+    Fazer Palpites
+    <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor">
+        <path d="M22 15L14 7l1.4-1.4L24.8 15l-9.4 9.4L14 23l8-8z"></path>
+    </svg>
+</a>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const authBtn = document.getElementById('auth-button');
+        const userDropdownContainer = document.getElementById('user-dropdown-container');
+        const userMenuBtn = document.getElementById('user-menu-btn');
+        const userDropdownMenu = document.getElementById('user-dropdown-menu');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        const nameDisplay = document.getElementById('user-name-display');
+        const photoDisplay = document.getElementById('user-photo-small');
+        
+        const menuToggle = document.getElementById('menu-toggle');
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIconImg = document.getElementById('theme-icon-img');
+        
+        const SESSION_KEY = 'ibm_bolao_2026_session';
+        const THEME_KEY = 'ibm_bolao_theme_pref';
+
+        // --- LÓGICA DO DROPDOWN DO CABEÇALHO ---
+        if (userMenuBtn) {
+            userMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userDropdownMenu.classList.toggle('show');
+                userMenuBtn.classList.toggle('open');
+            });
+        }
+
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-dropdown-container') && userDropdownMenu) {
+                userDropdownMenu.classList.remove('show');
+                if (userMenuBtn) userMenuBtn.classList.remove('open');
+            }
+        });
+
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                sessionStorage.removeItem(SESSION_KEY);
+                window.location.reload();
+            });
+        }
+
+        // --- LÓGICA DE TEMA ---
+        const updateThemeUI = (theme) => {
+            document.body.setAttribute('data-theme', theme);
+            if (themeIconImg) {
+                themeIconImg.src = theme === 'dark' ? './icons/night mode.svg' : './icons/night mode.svg';
+            }
+            localStorage.setItem(THEME_KEY, theme);
+        };
+
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+        updateThemeUI(savedTheme);
+
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                const newTheme = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                updateThemeUI(newTheme);
+            });
+        }
+
+        // --- 2. LOGIN E SESSÃO ---
+        const renderUser = (user) => {
+            if (!user) {
+                if (authBtn) authBtn.style.display = 'inline-flex';
+                if (userDropdownContainer) userDropdownContainer.style.display = 'none';
+                return;
+            }
+            
+            if (authBtn) authBtn.style.display = 'none';
+            if (userDropdownContainer) userDropdownContainer.style.display = 'flex';
+
+            if (nameDisplay) nameDisplay.innerText = `Olá, ${user.name.split(' ')[0]}`;
+            if (photoDisplay) {
+                photoDisplay.style.display = 'block';
+                
+                const emailLimpo = user.email.toLowerCase().trim();
+                photoDisplay.src = `https://w3-ui-unified-profile-proxy.w3-ui.dal.app.cirrus.ibm.com/up-api-proxy/v3/image/${emailLimpo}?def=avatar`;
+                
+                photoDisplay.onerror = function() { 
+                    this.src = `https://ui-avatars.com/api/?name=${user.name}&background=0f62fe&color=fff`; 
+                };
+            }
+        };
+
+        const savedUser = sessionStorage.getItem(SESSION_KEY);
+        if (savedUser) {
+            renderUser(JSON.parse(savedUser));
+        } else {
+            renderUser(null);
+        }
+
+        // --- APPID IBM ---
+        let appID;
+        const inicializarAuth = async () => {
+            if (typeof AppID === 'undefined') { setTimeout(inicializarAuth, 500); return; }
+            appID = new AppID();
+            try {
+                await appID.init({
+                    clientId: "38f193b0-dbfc-43ac-a6fc-310a38ae7975",
+                    discoveryEndpoint: "https://au-syd.appid.cloud.ibm.com/oauth/v4/876cacdf-7cc1-4039-9280-3bc4495d657d/.well-known/openid-configuration"
+                });
+            } catch (e) { console.error("Erro AppID:", e); }
+        };
+
+        if (authBtn) {
+            authBtn.addEventListener('click', async () => {
+                try {
+                    const tokens = await appID.signin({ redirectUri: window.location.href });
+                    sessionStorage.setItem(SESSION_KEY, JSON.stringify(tokens.idTokenPayload));
+                    window.location.reload();
+                } catch (e) { console.error("Erro Login:", e); }
+            });
+        }
+
+        // --- UI MENU MOBILE ---
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    document.body.classList.toggle('menu-open-mobile');
+                } else {
+                    document.body.classList.toggle('menu-closed');
+                }
+            });
+        }
+
+        // --- PARALLAX DO VÍDEO ---
+        const heroVideo = document.querySelector('.hero-video');
+        if (heroVideo) {
+            window.addEventListener('scroll', () => {
+                const scrolled = window.scrollY;
+                heroVideo.style.transform = `translateY(${scrolled * 0.4}px)`;
+            });
+        }
+
+        // --- OBSERVER PARA O BOTÃO FLUTUANTE ---
+        const mainActionBtn = document.getElementById('main-action-btn');
+        const floatingActionBtn = document.getElementById('floating-action-btn');
+        
+        if (mainActionBtn && floatingActionBtn) {
+            const observer = new IntersectionObserver((entries) => {
+                if (!entries[0].isIntersecting) {
+                    floatingActionBtn.classList.add('visible');
+                } else {
+                    floatingActionBtn.classList.remove('visible');
+                }
+            }, { threshold: 0 });
+            observer.observe(mainActionBtn);
+        }
+
+        // --- INTEGRAÇÃO COM O BACKEND RENDER (Proxy das Notícias) ---
+        const fetchWorldCupNews = async () => {
+            const sliderContent = document.getElementById('news-slider-content');
+            const controls = document.getElementById('news-controls');
+            
+            if (!sliderContent) return; // Garante que não quebre se o elemento não existir
+
+            const RENDER_URL = 'https://render-74qy.onrender.com/noticias'; 
+
+            try {
+                const response = await fetch(RENDER_URL);
+                const data = await response.json();
+
+                if (data.status === 'ok' && data.articles.length > 0) {
+                    sliderContent.innerHTML = ''; 
+                    let slidesHTML = '';
+                    let indicatorsHTML = '<div class="news-indicators">';
+
+                    const top5 = data.articles.slice(0, 5);
+
+                    top5.forEach((article, index) => {
+                        const dateObj = new Date(article.publishedAt);
+                        const formattedDate = !isNaN(dateObj) ? dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+                        const activeClass = index === 0 ? 'active' : '';
+
+                        slidesHTML += `
+                            <a href="${article.url}" target="_blank" rel="noopener noreferrer" class="news-slide ${activeClass}">
+                                <img src="${article.urlToImage || ''}" alt="" class="news-slide-img" loading="lazy" onerror="this.style.opacity='0'">
+                                <div class="news-slide-content">
+                                    <div class="news-source">${article.source.name}</div>
+                                    <div class="news-title" title="${article.title}">${article.title}</div>
+                                    <div class="news-date">${formattedDate}</div>
+                                </div>
+                            </a>`;
+                        indicatorsHTML += `<div class="news-indicator ${activeClass}" data-index="${index}"></div>`;
+                    });
+                    
+                    sliderContent.innerHTML = slidesHTML + indicatorsHTML + '</div>';
+                    if (controls) controls.style.display = 'flex';
+
+                    // Lógica do Carrossel
+                    const slides = sliderContent.querySelectorAll('.news-slide');
+                    const indicators = sliderContent.querySelectorAll('.news-indicator');
+                    let current = 0;
+                    let timer;
+
+                    const showSlide = (idx) => {
+                        slides[current].classList.remove('active');
+                        indicators[current].classList.remove('active');
+                        current = (idx + slides.length) % slides.length;
+                        slides[current].classList.add('active');
+                        indicators[current].classList.add('active');
+                    };
+
+                    const startTimer = () => {
+                        clearInterval(timer);
+                        timer = setInterval(() => showSlide(current + 1), 8000);
+                    };
+
+                    const prevBtn = document.getElementById('news-prev');
+                    const nextBtn = document.getElementById('news-next');
+
+                    if (prevBtn) prevBtn.onclick = (e) => { e.preventDefault(); showSlide(current - 1); startTimer(); };
+                    if (nextBtn) nextBtn.onclick = (e) => { e.preventDefault(); showSlide(current + 1); startTimer(); };
+
+                    indicators.forEach((ind, i) => {
+                        ind.onclick = (e) => { e.preventDefault(); showSlide(i); startTimer(); };
+                    });
+
+                    startTimer();
+                } else {
+                    sliderContent.innerHTML = '<div class="api-message">Nenhuma notícia encontrada no momento.</div>';
+                }
+            } catch (e) {
+                console.error("Erro News:", e);
+                sliderContent.innerHTML = '<div class="api-message">Servidor de notícias em standby (acordando). <br> Recarregue a página em instantes.</div>';
+            }
+        };
+
+        fetchWorldCupNews();
+        inicializarAuth();
+    });
+</script>
+</body>
+</html>

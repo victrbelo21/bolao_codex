@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil - Bolão Copa 2026</title>
+    <script src="./appid.umd.min.js"></script>
+    <style>
+        /* --- Carbon Design System Tokens --- */
+        :root {
+            --cds-background: #ffffff;
+            --cds-text-primary: #161616;
+            --cds-text-secondary: #525252;
+            --cds-text-placeholder: #a8a8a8;
+            --cds-interactive-01: #0f62fe;
+            --cds-interactive-01-hover: #4589ff;
+            --cds-ui-background: #f4f4f4;
+            --cds-border-subtle: #e0e0e0;
+            --cds-header-bg: #161616;
+            --cds-card-bg: #f4f4f4;
+            --cds-layer-01: #ffffff;
+            --cds-field-01: #f4f4f4;
+            --cds-hover-ui: #e5e5e5;
+            --cds-danger: #da1e28;
+            --cds-circle-bg: #e0e0e0;
+        }
+        [data-theme="dark"] {
+            --cds-background: #161616;
+            --cds-text-primary: #f4f4f4;
+            --cds-text-secondary: #c6c6c6;
+            --cds-text-placeholder: #6f6f6f;
+            --cds-interactive-01: #0f62fe;
+            --cds-interactive-01-hover: #4589ff;
+            --cds-ui-background: #262626;
+            --cds-border-subtle: #393939;
+            --cds-header-bg: #000000;
+            --cds-card-bg: #262626;
+            --cds-layer-01: #262626;
+            --cds-field-01: #393939;
+            --cds-hover-ui: #353535;
+            --cds-danger: #fa4d56;
+            --cds-circle-bg: #393939;
+        }
+
+        @font-face { font-family: 'IBM Plex Sans'; src: url('./fonts/IBMPlexSans-Light.otf'); font-weight: 300; }
+        @font-face { font-family: 'IBM Plex Sans'; src: url('./fonts/IBMPlexSans-Regular.otf'); font-weight: 400; }
+        @font-face { font-family: 'IBM Plex Sans'; src: url('./fonts/IBMPlexSans-SemiBold.otf'); font-weight: 600; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.2s, color 0.1s; }
+
+        body { font-family: 'IBM Plex Sans', -apple-system, sans-serif; background-color: var(--cds-background); color: var(--cds-text-primary); line-height: 1.5; -webkit-font-smoothing: antialiased; padding-bottom: 80px; }
+
+        /* --- Header & Nav --- */
+        .header { position: fixed; top: 0; left: 0; width: 100%; height: 56px; z-index: 9999; background-color: var(--cds-header-bg); color: #ffffff; display: flex; align-items: center; border-bottom: 4px solid var(--cds-interactive-01); }
+        .header h1 { font-weight: 600; font-size: 1rem; margin-left: 1rem; color: #fff; white-space: nowrap; overflow: hidden;}
+        
+        .header-action-btn { background: transparent; border: none; border-right: 1px solid #393939; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 52px; width: 56px; transition: background 110ms; flex-shrink: 0; }
+        .header-action-btn:hover { background-color: #393939; }
+        .theme-icon-img { width: 20px; height: 20px; filter: invert(1); }
+        
+        .header-user-area { margin-left: auto; display: flex; align-items: center; height: 100%; padding-right: 0;}
+        
+        /* Dropdown do Usuário no Header */
+        .user-dropdown-container { position: relative; display: flex; align-items: center; height: 100%; }
+        .user-menu-btn { 
+            background: transparent; border: none; color: #ffffff; cursor: pointer; 
+            display: flex; align-items: center; gap: 0.75rem; height: 100%; padding: 0 1.5rem;
+            transition: background 110ms; font-family: inherit; outline: none;
+        }
+        .user-menu-btn:hover, .user-menu-btn.open { background-color: #393939; }
+        
+        #user-photo-small { width: 32px; height: 32px; border-radius: 50%; display: none; border: 1px solid rgba(255,255,255,0.2); object-fit: cover; flex-shrink: 0; cursor: pointer; transition: opacity 0.2s ease; }
+        #user-photo-small:hover { opacity: 0.8; }
+        #user-name-display { font-size: 0.875rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .user-dropdown-menu { 
+            position: absolute; right: 0; top: 56px; width: 100%; 
+            background: var(--cds-layer-01); border: 1px solid var(--cds-border-subtle); border-top: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex-direction: column; z-index: 10000;
+            visibility: hidden; opacity: 0; transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.2, 0, 0.38, 0.9), visibility 0.2s ease;
+            display: flex; 
+        }
+        .user-dropdown-menu.show { visibility: visible; opacity: 1; transform: translateY(0); }
+        .user-dropdown-item { 
+            padding: 1rem 1.5rem; color: var(--cds-text-primary); text-decoration: none; 
+            font-size: 0.875rem; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--cds-border-subtle);
+            cursor: pointer; width: 100%; display: block; font-family: inherit; font-weight: 400; 
+        }
+        .user-dropdown-item:last-child { border-bottom: none; }
+        .user-dropdown-item:hover { background-color: var(--cds-hover-ui); }
+        #logout-btn { color: var(--cds-text-primary); }
+
+        .btn-header-outline { background-color: transparent; color: #ffffff; border: 1px solid #393939; margin-right: 1.5rem; padding: 0 1rem; font-size: 0.75rem; cursor: pointer; transition: all 110ms ease; font-weight: 600; white-space: nowrap; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 0; flex-shrink: 0; }
+        .btn-header-outline:hover { background-color: #353535; border-color: #8d8d8d; }
+
+        /* --- Side Nav --- */
+        .side-nav { position: fixed; top: 56px; left: 0; width: 256px; height: calc(100vh - 56px); background-color: var(--cds-ui-background); border-right: 1px solid var(--cds-border-subtle); z-index: 9000; transition: transform 200ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+        .side-nav-list { list-style: none; padding-top: 1rem; }
+        .side-nav-item a { display: block; padding: 0.75rem 1rem 0.75rem 2rem; text-decoration: none; color: var(--cds-text-secondary); font-size: 0.875rem; border-left: 4px solid transparent; }
+        .side-nav-item a:hover { background-color: var(--cds-hover-ui); color: var(--cds-text-primary); }
+        .side-nav-item.active a { background-color: var(--cds-border-subtle); color: var(--cds-text-primary); border-left-color: var(--cds-interactive-01); font-weight: 600; }
+
+        /* --- Main Content --- */
+        .main-content { margin-top: 56px; margin-left: 256px; padding: 3rem 2rem; transition: margin-left 200ms; }
+        .container { max-width: 1000px; margin: 0 auto; position: relative; }
+
+        /* --- W3 Profile Layout --- */
+        .profile-title-area { margin-bottom: 2.5rem; }
+        .profile-name { font-size: 2.5rem; font-weight: 300; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .profile-flag { font-size: 2.5rem; line-height: 1; }
+        .profile-subtitle { font-size: 0.875rem; color: var(--cds-interactive-01); margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+
+        .profile-body { display: flex; gap: 3rem; align-items: flex-start; flex-wrap: wrap; }
+        
+        .profile-photo-wrapper { flex-shrink: 0; position: relative; display: inline-block; padding: 8px; margin-left: -8px; }
+        
+        .profile-photo-large {
+            width: 180px; height: 180px; border-radius: 50%; object-fit: cover;
+            box-shadow: 0 12px 36px rgba(15, 98, 254, 0.2); 
+            border: 2px solid var(--cds-background); background-color: var(--cds-ui-background);
+            z-index: 5; position: relative; display: block;
+        }
+
+        .fav-team-badge {
+            position: absolute; bottom: 12px; right: 12px; width: 48px; height: 48px;
+            background-color: var(--cds-layer-01); border: 2px solid var(--cds-interactive-01);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transform: scale(0);
+            opacity: 0; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s ease, box-shadow 0.2s;
+            z-index: 10;
+        }
+        .fav-team-badge.visible { transform: scale(1); opacity: 1; }
+        
+        .fav-team-badge.minigame-trigger { cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        .fav-team-badge.minigame-trigger:hover { transform: scale(1.15); box-shadow: 0 0 16px var(--cds-interactive-01); }
+
+        .profile-photo-wrapper::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%; border: 2px solid transparent; opacity: 0; z-index: 1;
+            transition: opacity 0.2s ease; pointer-events: none;
+        }
+        .profile-photo-wrapper.has-selected-team::after { opacity: 1; border-color: var(--cds-interactive-01); }
+        .profile-photo-wrapper.run-progress-anim::after { opacity: 1; animation: ringProgress 0.35s cubic-bezier(0.2, 0, 0.38, 0.9) forwards; }
+
+        @keyframes ringProgress {
+            0% { clip-path: inset(0 100% 100% 0); border-color: var(--cds-interactive-01); }
+            100% { clip-path: inset(0 0 0 0); border-color: var(--cds-interactive-01); }
+        }
+
+        .profile-info { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 2rem; padding-top: 0.5rem;}
+        
+        .info-block { display: flex; flex-direction: column; gap: 0.5rem; }
+        .info-label { font-size: 0.875rem; font-weight: 600; color: var(--cds-text-primary); }
+        .info-value { font-size: 1rem; color: var(--cds-text-secondary); display: flex; align-items: center; gap: 0.5rem; }
+
+        /* --- Nuvem de Bolinhas --- */
+        .team-selection-area { margin-top: 1rem; padding-top: 2rem; border-top: 1px solid var(--cds-border-subtle); width: 100%; }
+        
+        .team-selection-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 0.75rem; max-width: fit-content; margin-top: 1rem; }
+
+        .team-circle {
+            width: 48px; height: 48px; border-radius: 50%; background-color: var(--cds-circle-bg); 
+            border: 1px solid var(--cds-border-subtle); display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; cursor: pointer; position: relative; transition: all 0.2s ease; z-index: 1; 
+        }
+        
+        .team-circle:hover { background-color: var(--cds-hover-ui); border-color: #8d8d8d; z-index: 50; }
+        .team-circle.selected { border: 2px solid var(--cds-interactive-01); background-color: var(--cds-layer-01); box-shadow: 0 4px 12px rgba(15, 98, 254, 0.25); transform: scale(1.1); z-index: 2; }
+
+        /* Tooltip Invertido */
+        .team-circle::after {
+            content: attr(data-name); position: absolute; bottom: calc(100% + 8px); left: 50%;
+            transform: translateX(-50%); background-color: #ffffff; color: #161616; 
+            border: 1px solid var(--cds-border-subtle); padding: 0.25rem 0.75rem; font-size: 0.75rem; border-radius: 2px; white-space: nowrap;
+            opacity: 0; visibility: hidden; transition: opacity 0.2s ease; pointer-events: none;
+            font-weight: 600; font-family: 'IBM Plex Sans', sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 60;
+        }
+        .team-circle:hover::after { opacity: 1; visibility: visible; }
+
+        .team-circle::before {
+            content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+            border-width: 4px; border-style: solid; border-color: #ffffff transparent transparent transparent;
+            opacity: 0; visibility: hidden; transition: opacity 0.2s ease; pointer-events: none; z-index: 61;
+        }
+        .team-circle:hover::before { opacity: 1; visibility: visible; }
+
+        /* --- MINIGAME OVERLAY E FÍSICA --- */
+        .minigame-overlay {
+            display: none; position: fixed; top: 56px; left: 256px; right: 0; bottom: 0;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.8)), url('./fundocampo.jpeg') center/cover no-repeat;
+            background-color: #1a3614; /* Fallback caso a imagem não carregue rápido */
+            z-index: 8000; overflow: hidden;
+            transition: left 200ms cubic-bezier(0.2, 0, 0.38, 0.9);
+            /* Cursor Chuteira na tela inteira do jogo */
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><text y='40' font-size='40'>👟</text></svg>") 24 24, crosshair;
+        }
+        .minigame-overlay.active { display: block; }
+        
+        /* O overlay acompanha o comportamento do menu lateral */
+        body.menu-closed .minigame-overlay { left: 0; }
+        
+        /* Placar Gigante e Recorde lado a lado */
+        .minigame-score-area {
+            position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: baseline; gap: 1.5rem;
+            user-select: none; pointer-events: none;
+        }
+        .minigame-score {
+            font-size: 10rem; font-weight: 300; color: rgba(255,255,255,0.95);
+            text-shadow: 0 8px 32px rgba(0,0,0,0.8); line-height: 1;
+        }
+        .minigame-highscore {
+            font-size: 2.5rem; font-weight: 300; color: rgba(255,255,255,0.6);
+            text-shadow: 0 4px 16px rgba(0,0,0,0.5);
+        }
+        
+        /* Botão X Azul */
+        .minigame-close {
+            position: absolute; top: 2rem; right: 2rem;
+            background: transparent; color: var(--cds-interactive-01); 
+            border: 2px solid var(--cds-interactive-01);
+            width: 48px; height: 48px; border-radius: 50%; font-size: 1.5rem; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s ease; z-index: 8010;
+        }
+        .minigame-close:hover { 
+            background: var(--cds-interactive-01); color: #fff; 
+            transform: scale(1.1); 
+        }
+        
+        .minigame-ball {
+            position: absolute; font-size: 5rem; user-select: none;
+            width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;
+            line-height: 1; filter: drop-shadow(0 15px 20px rgba(0,0,0,0.6)); pointer-events: none;
+        }
+
+        @media (max-width: 900px) {
+            .profile-body { flex-direction: column; gap: 2rem; align-items: center; text-align: center; }
+            .profile-name { justify-content: center; }
+            .profile-subtitle { justify-content: center; }
+            .info-block { align-items: center; }
+            .team-selection-area { display: flex; flex-direction: column; align-items: center; }
+            .team-selection-grid { justify-content: center; grid-template-columns: repeat(8, 1fr);}
+            .profile-photo-wrapper { margin-left: 0; }
+        }
+
+        /* Responsive Mobile Global */
+        body.menu-closed .side-nav { transform: translateX(-256px); }
+        body.menu-closed .main-content { margin-left: 0; }
+        
+        @media (max-width: 768px) {
+            .side-nav { transform: translateX(-256px); }
+            .main-content { margin-left: 0; padding: 2rem 1.5rem; }
+            body.menu-open-mobile .side-nav { transform: translateX(0); }
+            
+            .header h1 { font-size: 0; margin-left: 0.5rem; }
+            .header h1::after { content: "Bolão 2026"; font-size: 1rem; }
+            .user-menu-btn { padding: 0 0.5rem; gap: 0.5rem; }
+            #user-name-display { max-width: 70px; }
+            
+            .profile-photo-large { width: 140px; height: 140px; }
+            .profile-name { font-size: 2rem; }
+            
+            .team-selection-grid { grid-template-columns: repeat(6, 1fr); gap: 0.5rem; }
+            .team-circle { width: 40px; height: 40px; font-size: 1.25rem; }
+            .fav-team-badge { width: 40px; height: 40px; font-size: 1.25rem; bottom: 8px; right: 8px; }
+
+            /* Ajuste Minigame Overlay Mobile */
+            .minigame-overlay { left: 0; }
+            .minigame-score-area { flex-direction: column; align-items: center; gap: 0.5rem; top: 15%; }
+            .minigame-score { font-size: 8rem; }
+            .minigame-highscore { font-size: 1.5rem; margin-bottom: 0; }
+            .minigame-close { top: 1rem; right: 1rem; }
+        }
+        @media (max-width: 400px) {
+            .team-selection-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+<header class="header">
+    <button class="header-action-btn" id="menu-toggle" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="white"><path d="M4 6H28V8H4zM4 15H28V17H4zM4 24H28V26H4z"></path></svg>
+    </button>
+    <button class="header-action-btn" id="theme-toggle" aria-label="Trocar Tema">
+        <img id="theme-icon-img" class="theme-icon-img" src="./icons/night mode.svg" alt="Tema">
+    </button>
+    <h1>Bolão da Copa do Mundo FIFA 2026</h1>
+    <div class="header-user-area">
+        
+        <button id="auth-button" class="btn-header-outline">Login IBM</button>
+        
+        <div id="user-dropdown-container" class="user-dropdown-container" style="display: none;">
+            <button class="user-menu-btn" id="user-menu-btn" aria-haspopup="true" aria-expanded="false">
+                <img id="user-photo-small" src="" alt="Avatar">
+                <span id="user-name-display"></span>
+                <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M16 22L6 12l1.4-1.4L16 19.2l8.6-8.6L26 12z"></path></svg>
+            </button>
+            <div id="user-dropdown-menu" class="user-dropdown-menu">
+                <a href="perfil.html" class="user-dropdown-item">Meu Perfil</a>
+                <button id="logout-btn" class="user-dropdown-item">Sair</button>
+            </div>
+        </div>
+
+    </div>
+</header>
+
+<aside class="side-nav" id="side-nav">
+    <nav>
+        <ul class="side-nav-list">
+            <li class="side-nav-item"><a href="index.html">Visão Geral</a></li>
+            <li class="side-nav-item"><a href="palpites.html">Meus Palpites</a></li>
+            <li class="side-nav-item"><a href="ranking.html">Ranking Geral</a></li>
+            <li class="side-nav-item"><a href="#">Regras</a></li>
+        </ul>
+    </nav>
+</aside>
+
+<div class="main-content">
+    
+    <main class="container" id="profile-container">
+        <div class="profile-title-area">
+            <h2 class="profile-name">
+                <span id="display-full-name">Visitante</span> 
+                <span class="profile-flag" id="display-flag">🇧🇷</span>
+            </h2>
+            <div class="profile-subtitle">
+                <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M16 2A14 14 0 1 0 30 16 14 14 0 0 0 16 2zm0 26a12 12 0 1 1 12-12 12 12 0 0 1-12 12z"></path><path d="M15 8h2v9h-2z"></path><circle cx="16" cy="21" r="1.5"></circle></svg>
+                This is how others view your profile.
+            </div>
+        </div>
+
+        <div class="profile-body">
+            <div id="photo-wrapper" class="profile-photo-wrapper">
+                <img id="profile-photo-large" class="profile-photo-large" src="https://placehold.co/400x400/f4f4f4/525252?text=?" alt="User">
+                <div id="fav-team-badge" class="fav-team-badge" title=""></div>
+            </div>
+
+            <div class="profile-info">
+                <div class="info-block">
+                    <span class="info-label">Localização (IBM w3)</span>
+                    <span class="info-value">
+                        <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M16 2A11.013 11.013 0 0 0 5 13c0 7.422 10.155 16.48 10.573 16.852a.6.6 0 0 0 .854 0C16.845 29.48 27 20.422 27 13A11.013 11.013 0 0 0 16 2zm0 15a4 4 0 1 1 4-4 4.005 4.005 0 0 1-4 4z"></path></svg>
+                        São Paulo, SP, Brazil
+                    </span>
+                </div>
+
+                <div class="info-block">
+                    <span class="info-label">Fuso Horário Local</span>
+                    <span class="info-value">
+                        <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor"><path d="M16 2a14 14 0 1 0 14 14A14.016 14.016 0 0 0 16 2zm0 26a12 12 0 1 1 12-12 12.014 12.014 0 0 1-12 12z"></path><path d="M16 7h-2v10.414l6.293 6.293 1.414-1.414L16 16.586z"></path></svg>
+                        <span id="local-time-clock">--:--</span>
+                    </span>
+                </div>
+
+                <div class="team-selection-area">
+                    <span class="info-label">Para quem você está torcendo nessa Copa?</span>
+                    <div id="team-selection-grid" class="team-selection-grid">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="minigame-overlay" class="minigame-overlay">
+        <button id="minigame-close" class="minigame-close" aria-label="Fechar Jogo">✕</button>
+        <div class="minigame-score-area">
+            <div id="minigame-score" class="minigame-score">0</div>
+            <div id="minigame-highscore" class="minigame-highscore">Recorde: 0</div>
+        </div>
+        
+        <div id="minigame-ball" class="minigame-ball">⚽</div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const authBtn = document.getElementById('auth-button');
+        const userDropdownContainer = document.getElementById('user-dropdown-container');
+        const userMenuBtn = document.getElementById('user-menu-btn');
+        const userDropdownMenu = document.getElementById('user-dropdown-menu');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        const nameDisplay = document.getElementById('user-name-display');
+        const photoSmall = document.getElementById('user-photo-small');
+        const photoLarge = document.getElementById('profile-photo-large');
+        const fullNameDisplay = document.getElementById('display-full-name');
+        const favBadge = document.getElementById('fav-team-badge');
+        const photoWrapper = document.getElementById('photo-wrapper');
+        const profileContainer = document.getElementById('profile-container');
+        
+        const menuToggle = document.getElementById('menu-toggle');
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIconImg = document.getElementById('theme-icon-img');
+        
+        const SESSION_KEY = 'ibm_bolao_2026_session';
+        const THEME_KEY = 'ibm_bolao_theme_pref';
+
+        // --- LÓGICA DO DROPDOWN DO CABEÇALHO ---
+        if (userMenuBtn) {
+            userMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userDropdownMenu.classList.toggle('show');
+                userMenuBtn.classList.toggle('open');
+            });
+        }
+
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-dropdown-container') && userDropdownMenu) {
+                userDropdownMenu.classList.remove('show');
+                if (userMenuBtn) userMenuBtn.classList.remove('open');
+            }
+        });
+
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                sessionStorage.removeItem(SESSION_KEY);
+                window.location.href = 'index.html';
+            });
+        }
+
+        // --- TEMA E UI ---
+        const updateThemeUI = (theme) => {
+            document.body.setAttribute('data-theme', theme);
+            if (themeIconImg) {
+                themeIconImg.src = theme === 'dark' ? './icons/night mode.svg' : './icons/night mode.svg';
+            }
+            localStorage.setItem(THEME_KEY, theme);
+        };
+        updateThemeUI(localStorage.getItem(THEME_KEY) || 'light');
+        
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                const newTheme = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                updateThemeUI(newTheme);
+            });
+        }
+
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                document.body.classList.toggle(window.innerWidth <= 768 ? 'menu-open-mobile' : 'menu-closed');
+            });
+        }
+
+        // --- RELÓGIO AO VIVO ---
+        const updateClock = () => {
+            const clockEl = document.getElementById('local-time-clock');
+            if(clockEl){
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+                clockEl.textContent = timeString;
+            }
+        };
+        updateClock();
+        setInterval(updateClock, 60000);
+
+        // --- DADOS DAS SELEÇÕES (1 Neutro + 48 Países = 49 opções) ---
+        const teams = [
+            { name: 'Neutro / Sem Preferência', flag: '⚽' },
+            { name: 'África do Sul', flag: '🇿🇦' },
+            { name: 'Alemanha', flag: '🇩🇪' },
+            { name: 'Arábia Saudita', flag: '🇸🇦' },
+            { name: 'Argélia', flag: '🇩🇿' },
+            { name: 'Argentina', flag: '🇦🇷' },
+            { name: 'Austrália', flag: '🇦🇺' },
+            { name: 'Áustria', flag: '🇦🇹' },
+            { name: 'Bélgica', flag: '🇧🇪' },
+            { name: 'Bósnia e Herzegovina', flag: '🇧🇦' },
+            { name: 'Brasil', flag: '🇧🇷' },
+            { name: 'Cabo Verde', flag: '🇨🇻' },
+            { name: 'Canadá', flag: '🇨🇦' },
+            { name: 'Catar', flag: '🇶🇦' },
+            { name: 'Colômbia', flag: '🇨🇴' },
+            { name: 'Costa do Marfim', flag: '🇨🇮' },
+            { name: 'Croácia', flag: '🇭🇷' },
+            { name: 'Curaçau', flag: '🇨🇼' },
+            { name: 'Egito', flag: '🇪🇬' },
+            { name: 'Equador', flag: '🇪🇨' },
+            { name: 'Escócia', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿' },
+            { name: 'Espanha', flag: '🇪🇸' },
+            { name: 'Estados Unidos', flag: '🇺🇸' },
+            { name: 'França', flag: '🇫🇷' },
+            { name: 'Gana', flag: '🇬🇭' },
+            { name: 'Haiti', flag: '🇭🇹' },
+            { name: 'Holanda', flag: '🇳🇱' },
+            { name: 'Inglaterra', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
+            { name: 'Irã', flag: '🇮🇷' },
+            { name: 'Iraque', flag: '🇮🇶' },
+            { name: 'Japão', flag: '🇯🇵' },
+            { name: 'Jordânia', flag: '🇯🇴' },
+            { name: 'Marrocos', flag: '🇲🇦' },
+            { name: 'México', flag: '🇲🇽' },
+            { name: 'Noruega', flag: '🇳🇴' },
+            { name: 'Nova Zelândia', flag: '🇳🇿' },
+            { name: 'Panamá', flag: '🇵🇦' },
+            { name: 'Paraguai', flag: '🇵🇾' },
+            { name: 'Portugal', flag: '🇵🇹' },
+            { name: 'Rep. da Coreia', flag: '🇰🇷' },
+            { name: 'Rep. Dem. do Congo', flag: '🇨🇩' },
+            { name: 'Rep. Tcheca', flag: '🇨🇿' },
+            { name: 'Senegal', flag: '🇸🇳' },
+            { name: 'Suécia', flag: '🇸🇪' },
+            { name: 'Suíça', flag: '🇨🇭' },
+            { name: 'Tunísia', flag: '🇹🇳' },
+            { name: 'Turquia', flag: '🇹🇷' },
+            { name: 'Uruguai', flag: '🇺🇾' },
+            { name: 'Uzbequistão', flag: '🇺🇿' }
+        ];
+
+        const grid = document.getElementById('team-selection-grid');
+        
+        const updateBadgeState = (flagChar) => {
+            if (!favBadge) return;
+            if (flagChar === '⚽') {
+                favBadge.classList.add('minigame-trigger');
+                favBadge.title = "Puxar uma embaixadinha?";
+            } else {
+                favBadge.classList.remove('minigame-trigger');
+                favBadge.title = "";
+            }
+        };
+
+        // --- GERADOR DA NUVEM DE BOLINHAS E AUTO-SAVE + ANIMAÇÃO ---
+        const buildTeamGrid = (userEmail) => {
+            if(!grid) return;
+            grid.innerHTML = '';
+            const savedTeamName = localStorage.getItem(`bolao_fav_team_${userEmail}`);
+            
+            teams.forEach((team) => {
+                const circle = document.createElement('div');
+                circle.className = 'team-circle';
+                circle.dataset.name = team.name;
+                circle.dataset.flag = team.flag;
+                circle.innerText = team.flag;
+
+                if (savedTeamName === team.name) {
+                    circle.classList.add('selected');
+                    if (favBadge) {
+                        favBadge.innerText = team.flag;
+                        favBadge.classList.add('visible');
+                        updateBadgeState(team.flag);
+                    }
+                    if (photoWrapper) photoWrapper.classList.add('has-selected-team');
+                }
+
+                circle.addEventListener('click', () => {
+                    if (!userEmail) {
+                        alert('Faça o Login na IBM para salvar sua torcida.');
+                        return;
+                    }
+
+                    if (circle.classList.contains('selected')) {
+                        circle.classList.remove('selected');
+                        localStorage.removeItem(`bolao_fav_team_${userEmail}`);
+                        
+                        if (favBadge) favBadge.classList.remove('visible'); 
+                        if (photoWrapper) {
+                            photoWrapper.classList.remove('has-selected-team'); 
+                            photoWrapper.classList.remove('run-progress-anim');
+                        }
+                        return;
+                    }
+
+                    grid.querySelectorAll('.team-circle').forEach(c => c.classList.remove('selected'));
+                    circle.classList.add('selected'); 
+                    
+                    if (photoWrapper) photoWrapper.classList.remove('has-selected-team');
+                    if (favBadge) favBadge.classList.remove('visible');
+                    
+                    if (photoWrapper) {
+                        photoWrapper.classList.remove('run-progress-anim');
+                        void photoWrapper.offsetWidth; 
+                        photoWrapper.classList.add('run-progress-anim');
+
+                        setTimeout(() => {
+                            if (favBadge) {
+                                favBadge.innerText = team.flag;
+                                favBadge.classList.add('visible');
+                                updateBadgeState(team.flag);
+                            }
+                            photoWrapper.classList.remove('run-progress-anim');
+                            photoWrapper.classList.add('has-selected-team');
+                        }, 350); 
+                    }
+
+                    localStorage.setItem(`bolao_fav_team_${userEmail}`, team.name);
+                });
+
+                grid.appendChild(circle);
+            });
+
+            if (!savedTeamName && userEmail) {
+                grid.firstChild.classList.add('selected');
+                if (favBadge) {
+                    favBadge.innerText = '⚽';
+                    favBadge.classList.add('visible');
+                    updateBadgeState('⚽');
+                }
+                if (photoWrapper) photoWrapper.classList.add('has-selected-team');
+            }
+        };
+
+        // --- AVATAR E USUÁRIO ---
+        const getAvatarUrl = (email, name) => {
+            const emailLimpo = email ? email.toLowerCase().trim() : '';
+            if (emailLimpo) return `https://w3-ui-unified-profile-proxy.w3-ui.dal.app.cirrus.ibm.com/up-api-proxy/v3/image/${emailLimpo}?def=avatar`;
+            return `https://ui-avatars.com/api/?name=${name}&background=0f62fe&color=fff&size=512`;
+        };
+
+        const renderUser = (user) => {
+            if (!user) {
+                if (authBtn) authBtn.style.display = 'inline-flex';
+                if (userDropdownContainer) userDropdownContainer.style.display = 'none';
+                buildTeamGrid(null);
+                return;
+            }
+            const firstName = user.name.split(' ')[0];
+            
+            if (authBtn) authBtn.style.display = 'none';
+            if (userDropdownContainer) userDropdownContainer.style.display = 'flex';
+            
+            if (nameDisplay) nameDisplay.innerText = `Olá, ${firstName}`;
+            if (photoSmall) {
+                photoSmall.style.display = 'block';
+                photoSmall.src = getAvatarUrl(user.email, user.name);
+                photoSmall.onerror = function() { this.src = `https://ui-avatars.com/api/?name=${user.name}&background=0f62fe&color=fff`; };
+            }
+
+            if (fullNameDisplay) fullNameDisplay.innerText = user.name;
+            if (photoLarge) {
+                photoLarge.src = getAvatarUrl(user.email, user.name);
+                photoLarge.onerror = function() { this.src = `https://ui-avatars.com/api/?name=${user.name}&background=0f62fe&color=fff&size=512`; };
+            }
+
+            buildTeamGrid(user.email);
+        };
+
+        const savedUser = sessionStorage.getItem(SESSION_KEY);
+        if (savedUser) {
+            renderUser(JSON.parse(savedUser));
+        } else {
+            renderUser(null);
+        }
+
+        // --- APPID IBM ---
+        let appID;
+        const inicializarAuth = async () => {
+            if (typeof AppID === 'undefined') { setTimeout(inicializarAuth, 500); return; }
+            appID = new AppID();
+            try {
+                await appID.init({
+                    clientId: "38f193b0-dbfc-43ac-a6fc-310a38ae7975",
+                    discoveryEndpoint: "https://au-syd.appid.cloud.ibm.com/oauth/v4/876cacdf-7cc1-4039-9280-3bc4495d657d/.well-known/openid-configuration"
+                });
+            } catch (e) { console.error("Erro AppID:", e); }
+        };
+
+        if (authBtn) {
+            authBtn.addEventListener('click', async () => {
+                try {
+                    const tokens = await appID.signin({ redirectUri: window.location.href });
+                    sessionStorage.setItem(SESSION_KEY, JSON.stringify(tokens.idTokenPayload));
+                    window.location.reload();
+                } catch (e) { console.error("Erro Login:", e); }
+            });
+        }
+
+        inicializarAuth();
+
+        // ==========================================
+        // --- JOGO DAS EMBAIXADINHAS (EASTER EGG) ---
+        // ==========================================
+        const minigameOverlay = document.getElementById('minigame-overlay');
+        const minigameScoreEl = document.getElementById('minigame-score');
+        const minigameHighscoreEl = document.getElementById('minigame-highscore');
+        const minigameBall = document.getElementById('minigame-ball');
+        const minigameClose = document.getElementById('minigame-close');
+        
+        let gameFrame;
+        let bScore = 0;
+        let highScore = localStorage.getItem('bolao_embaixadinhas_hs') || 0;
+        if(minigameHighscoreEl) minigameHighscoreEl.innerText = `Recorde: ${highScore}`;
+        
+        let bX = 100, bY = 100, vX = 0, vY = 0;
+        let rot = 0, vRot = 0;
+        const gravity = 0.5; 
+
+        const startMinigame = () => {
+            if(profileContainer) profileContainer.style.display = 'none';
+            if(minigameOverlay) minigameOverlay.classList.add('active');
+            
+            bScore = 0; 
+            if(minigameScoreEl) minigameScoreEl.innerText = bScore;
+            
+            bX = (minigameOverlay.clientWidth / 2) - 40;
+            bY = 50; 
+            vX = (Math.random() - 0.5) * 8; 
+            vY = 0; 
+            vRot = (Math.random() - 0.5) * 15;
+
+            gameLoop();
+        };
+
+        const closeMinigame = () => {
+            if(minigameOverlay) minigameOverlay.classList.remove('active');
+            if(profileContainer) profileContainer.style.display = 'block';
+            cancelAnimationFrame(gameFrame);
+        };
+
+        if (minigameClose) {
+            minigameClose.addEventListener('click', closeMinigame);
+        }
+
+        // A Mágica do "Campo Magnético" na Chuteira
+        if (minigameOverlay) {
+            // Ouvinte de clique diretamente na tela toda do jogo
+            minigameOverlay.addEventListener('mousedown', (e) => {
+                // Previne se clicar no botão de fechar
+                if (e.target === minigameClose) return;
+
+                const overlayRect = minigameOverlay.getBoundingClientRect();
+                let clickX = e.clientX - overlayRect.left;
+                let clickY = e.clientY - overlayRect.top;
+                
+                let ballCenterX = bX + 40; // bola tem 80x80 (raio 40)
+                let ballCenterY = bY + 40;
+                
+                // Teorema de Pitágoras para calcular distância exata entre mouse e centro da bola
+                let distance = Math.hypot(clickX - ballCenterX, clickY - ballCenterY);
+                
+                // O Raio da bola é 40. Queremos que a chuteira tenha uma área magnética que alcance 2x mais.
+                // 40 da bola + 40 de folga da chuteira = 80 pixels de distância permitida
+                if (distance <= 80) {
+                    kickBall(clickX);
+                }
+            });
+            
+            // Suporte para Touch (Celular)
+            minigameOverlay.addEventListener('touchstart', (e) => {
+                if (e.target === minigameClose) return;
+                e.preventDefault(); 
+                
+                const overlayRect = minigameOverlay.getBoundingClientRect();
+                let clickX = e.touches[0].clientX - overlayRect.left;
+                let clickY = e.touches[0].clientY - overlayRect.top;
+                
+                let ballCenterX = bX + 40;
+                let ballCenterY = bY + 40;
+                
+                let distance = Math.hypot(clickX - ballCenterX, clickY - ballCenterY);
+                
+                // No touch, a tolerância pode ser um tiquinho maior (dedo gordo)
+                if (distance <= 100) {
+                    kickBall(clickX);
+                }
+            }, {passive: false});
+        }
+
+        const kickBall = (clickX) => {
+            bScore++;
+            if(minigameScoreEl) minigameScoreEl.innerText = bScore;
+            
+            if (bScore > highScore) {
+                highScore = bScore;
+                localStorage.setItem('bolao_embaixadinhas_hs', highScore);
+                if(minigameHighscoreEl) minigameHighscoreEl.innerText = `Recorde: ${highScore}`;
+            }
+            
+            vY = -14 - Math.random() * 4;
+            
+            let ballCenterX = bX + 40;
+            vX = (ballCenterX - clickX) * 0.2 + (Math.random() - 0.5) * 3;
+            vRot = vX * 3; 
+            
+            if(minigameBall) {
+                minigameBall.style.transform = `scale(1.2) rotate(${rot}deg)`;
+                setTimeout(() => {
+                    minigameBall.style.transform = `scale(1) rotate(${rot}deg)`;
+                }, 100);
+            }
+        };
+
+        const gameLoop = () => {
+            vY += gravity;
+            bX += vX;
+            bY += vY;
+            rot += vRot;
+            
+            const maxW = minigameOverlay.clientWidth - 80;
+            const maxH = minigameOverlay.clientHeight - 80;
+            
+            if (bX < 0) { bX = 0; vX *= -0.7; vRot *= -0.5; }
+            if (bX > maxW) { bX = maxW; vX *= -0.7; vRot *= -0.5; }
+            
+            if (bY > maxH) {
+                bY = maxH;
+                vY *= -0.5; 
+                vX *= 0.8;  
+                vRot *= 0.8;
+                if (bScore > 0) {
+                    bScore = 0; 
+                    if(minigameScoreEl) minigameScoreEl.innerText = bScore;
+                }
+            }
+
+            if (minigameBall) {
+                minigameBall.style.left = bX + 'px';
+                minigameBall.style.top = bY + 'px';
+                minigameBall.style.transform = `rotate(${rot}deg)`;
+            }
+
+            gameFrame = requestAnimationFrame(gameLoop);
+        };
+
+        if (favBadge) {
+            favBadge.addEventListener('click', () => {
+                if (favBadge.innerText === '⚽') {
+                    startMinigame();
+                }
+            });
+        }
+
+    });
+</script>
+</body>
+</html>
